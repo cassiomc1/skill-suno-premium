@@ -105,6 +105,11 @@ Plan section-by-section energy contrast before writing performance cues. Apply t
 - **Club / Beatport Base Arc**: `DJ Intro(3) → Intro Swell(4) → Verse 1(5) → Pre-Chorus(7) → Chorus(9) → Drop(9) → Breakdown(4) → Build-up(8) → Final Drop(10) → DJ Outro(3)`
 - **TikTok / Short Clip Base Arc**: `Build-up(7) → Drop(10) → Chorus(9) → Outro(3)`
 - **Full 8-Min Base Arc**: `DJ Intro(2) → Intro Swell(3) → Verse 1(5) → Pre-Chorus(7) → Chorus(8) → Drop(9) → Breakdown(4) → Verse 2(6) → Build-up(8) → Second Drop(9) → Bridge(4) → Final Build(9) → Final Drop(10) → DJ Outro(3)`
+- **Acoustic Base Arc**: `Intro(2) → Verse 1(4) → Chorus(7) → Verse 2(5) → Bridge(3) → Final Chorus(8) → Outro(2)`
+- **Live Base Arc**: `Intro(3) → Verse 1(5) → Chorus(8) → Verse 2(6) → Instrumental Break(7) → Bridge(4) → Final Chorus(10) → Outro(3)`
+- **AABA Base Arc**: `Verse 1(4) → Verse 2(5) → Bridge(7) → Verse 3(6) → Outro(2)`
+- **Blues12 Base Arc**: `Verse 1(4) → Verse 2(5) → Verse 3(7) → Outro(3)`
+- **Through-Composed Base Arc**: `Verse 1(3) → Verse 2(6) → Verse 3(9) → Outro(2)`
 
 ---
 
@@ -112,12 +117,12 @@ Plan section-by-section energy contrast before writing performance cues. Apply t
 
 AI vocal synthesis reads literal spelling more reliably than punctuation shorthand:
 
-1. **Spell out numbers & clock times**:
+1. **Spell out numbers & clock times in the requested lyric language** (English examples below; the CLI's numeric mappings are English-only, so pass `--lyric-language pt`, `es`, `ar`, etc. for other languages and spell out numbers manually):
    - `24/7` → `twenty four seven`
    - `24/7/365` → `twenty four seven three sixty five`
    - `3am` → `three a m` (same for `1am`–`12am`, `1pm`–`11pm`)
    - `1/2` → `one half`
-2. **Space out short ALL-CAPS acronyms letter-by-letter** (leaving `[Section Tags]` untouched):
+2. **Space out short ALL-CAPS acronyms letter-by-letter in sung lines** (leave `[Section Tags]` and `(performance cues)` untouched):
    - `AI` → `A I`, `ATM` → `A T M`, `BPM` → `B P M`, `CD` → `C D`, `CPU` → `C P U`, `DVD` → `D V D`, `FM` → `F M`, `GPS` → `G P S`, `HD` → `H D`, `ID` → `I D`, `LCD` → `L C D`, `LED` → `L E D`, `PC` → `P C`, `SMS` → `S M S`, `TV` → `T V`, `USB` → `U S B`, `VIP` → `V I P`, `VR` → `V R`, `VHS` → `V H S`
 3. **Control vocal intensity with casing**: Avoid casual ALL-CAPS emphasis words unless intentional shouting is wanted. Keep normal sentence casing for relaxed, controlled vocals.
 4. **Sustained vowels**: Stretch held notes with hyphens or repeated letters (`sta-a-ay`, `lo-o-ove`, `frrree`).

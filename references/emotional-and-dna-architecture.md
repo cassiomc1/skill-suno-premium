@@ -91,13 +91,13 @@ Use concrete **section-aware instrument roles** in your Style prompt and parenth
 
 ## 6. Optional Spatial / Binaural Psychoacoustic Arc
 
-Only include spatial/binaural production language when the user asks for **immersive headphone, 3D/8D spatial, meditative, or hypnotic electronic sound design** (keep kick and sub bass centered in mono below ~90 Hz while panning pads, delays, and textures):
+Only include spatial production language when the user asks for **immersive headphone, 3D/8D spatial, meditative, or hypnotic electronic sound design**. Keep kick and sub bass centered in mono below ~90 Hz while panning pads, delays, and textures. Treat these as creative mix directions, not guarantees of binaural beat accuracy, brainwave entrainment, or therapeutic effects.
 
-| Section | Psychoacoustic Target | Spatial Movement |
+| Section | Perceptual Goal | Spatial Movement |
 | :--- | :--- | :--- |
-| **Intro** | Theta (6 Hz) — relaxed anticipation | Subtle left-right sub/pad sweep |
-| **Verse** | Alpha (10 Hz) — focused immersion | Gentle stereo imaging around centered vocal |
-| **Chorus** | Low Beta (14 Hz) — peak engagement | Full 3D stereo spread, left-right call-and-response |
-| **Bridge** | Theta (5 Hz) — deep introspection | Extreme stereo separation around intimate close-mic center |
-| **Final Chorus** | Gamma (40 Hz) — transcendent lift | Full-spectrum wide immersion, synchronized harmonic bloom |
-| **Outro** | Delta (2 Hz) — calm release | Stereo field gently collapsing inward into clean resolution |
+| **Intro** | Relaxed anticipation | Subtle left-right pad sweep above centered sub |
+| **Verse** | Focused immersion | Gentle stereo imaging around centered vocal |
+| **Chorus** | Peak engagement | Wide stereo spread, left-right call-and-response |
+| **Bridge** | Deep introspection | Wide atmospheric textures around intimate close-mic center |
+| **Final Chorus** | Expansive lift | Full-spectrum wide immersion, synchronized harmonic bloom |
+| **Outro** | Calm release | Stereo field gently collapsing inward into clean resolution |

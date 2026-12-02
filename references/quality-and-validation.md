@@ -1,6 +1,6 @@
 # Quality Gate, Lexical Diversity, Semantic Audit & Security Boundary
 
-Run this validation gate on every generated or refined song package before returning it to the user. When shell access is available, run `scripts/validate_song.py`; otherwise apply every check manually.
+Run this validation gate on every generated or refined song package before returning it to the user. When shell access is available, run `scripts/validate_song.py`; otherwise apply every check manually. The CLI checks structure, budgets, supported phonetic patterns, known names, and listed clichés; manually assess language purity, unlisted references, genre authenticity, and musical quality.
 
 ---
 
@@ -11,7 +11,7 @@ Run this validation gate on every generated or refined song package before retur
 - `style_field`: non-empty string, **≤ 1,000 chars**, English comma-separated production descriptors, front-loaded genre/BPM/key/vocal/mood in first ~200 chars.
 - `exclude_styles`: string, **≤ 600 chars**, genre-appropriate negative descriptors.
 - `lyrics`: string, **≤ 5,000 chars**:
-  - If `instrumental` is `true`: `lyrics` **must be empty (`""`)**.
+  - If `instrumental` is `true`: `lyrics` **must be empty (`""`, not whitespace)**, `style_field` must include `instrumental only, no vocals`, and `exclude_styles` must include the comma-separated descriptors `vocals`, `singing`, and `spoken word`.
   - If `workflow == "sounds"`: `lyrics` may be empty.
   - Otherwise: non-empty with populated English bracketed section tags.
 
@@ -27,7 +27,7 @@ Recognized English section tags: `[Intro]`, `[DJ Intro]`, `[Verse]`, `[Verse 1]`
 - For full standard songs (`radio`, `extended`, `beatport_club`, `full_8min`, `acoustic`, `live`):
   - Must have at least one `[Verse ...]`
   - Must have at least one `[Chorus]` or `[Drop]`
-  - Must have `[Final Chorus]` or `[Final Drop]` appearing **after** the first verse
+  - Must have `[Final Chorus]` or `[Final Drop]` appearing **after** the last verse
   - Must end with a populated `[Outro]` or `[DJ Outro]`
 
 ### C. Lyric Diversity & Anti-Cliché Checks (Sung Text Only)
@@ -41,9 +41,9 @@ Normalize case, punctuation, and diacritics; strip `[section]` and `(cue)` tags 
 6. **Accumulated Stock Phrases**: Reject if **3 or more distinct stock phrases** from the English/Portuguese/Spanish cliché lists appear in the song. (Repeating one intentional refrain does not count as multiple clichés.)
 
 ### D. Sanitization & Phonetic Checks
-- **Zero Trademark / Artist Leaks**: Strip known artist, producer, label, and venue names from `Title`, `Style`, and `Lyrics`.
+- **Zero Trademark / Artist Leaks**: Strip known artist, producer, label, and venue names from `Title`, `Style`, `Lyrics`, and `Exclude Styles`; manually review names outside the CLI's finite dictionary.
 - **Zero Instruction Leaks**: Strip any accidental prompt/instruction lines (`System:`, `User:`, `Music Brief:`, `Write a song...`, `Generate lyrics...`) from `Lyrics`.
-- **Phonetic Readiness**: Ensure numbers/clock times (`24/7`, `3am`) are spelled out and short ALL-CAPS acronyms (`AI`, `VIP`, `LED`, `FM`, `GPS`, etc.) are spaced letter-by-letter outside bracketed tags.
+- **Phonetic Readiness**: Spell out numbers/clock times (`24/7`, `3am`) in the requested lyric language and space supported ALL-CAPS acronyms (`AI`, `VIP`, `LED`, `FM`, `GPS`, etc.) in sung lines. Preserve bracketed tags and parenthesized performance cues. Pass `--lyric-language` for non-English lyrics; their numeric spelling needs manual review.
 
 ### E. Optional Session-History Novelty Checks
 When comparing a new full song against recent songs in the same session/language (skip for `extend`, `replace_section`, `sounds`; exempt explicitly supplied user lyric foundations and explicitly requested hooks):
