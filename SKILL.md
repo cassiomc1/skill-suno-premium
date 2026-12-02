@@ -1,11 +1,6 @@
 ---
 name: skill-suno-premium
-description: >-
-  End-to-end AI music production, songwriting, and Suno AI Custom Mode (v6/v5)
-  prompt engineering system across 81+ genres and 12 musical families. Use
-  whenever creating, refining, or auditing Suno songs, Style fields, lyrics,
-  hooks, instrumental tracks, dual-reference sound fusions, or trademark-free
-  artist-to-sonic-DNA translations.
+description: End-to-end AI music production, songwriting, and Suno AI Custom Mode (v6/v5) prompt engineering across 81+ genres and 12 musical families. Use when creating, refining, or auditing Suno songs, Style fields, lyrics, hooks, instrumental tracks, dual-reference sound fusions, or trademark-free artist-to-sonic-DNA translations.
 license: MIT
 metadata:
   author: cassiomc1
@@ -129,7 +124,7 @@ For vocal tracks (skip lyrics completely in instrumental mode):
    - **Escalation, Never Copy-Paste**: Each returning chorus adds a layer via parenthesized cues—`(harmonies)`, `(stacked doubles)`, `(octave lift)`, `(crowd chant)`, `(ad-lib)`. Final chorus feels ~20% bigger.
    - **Verse Progression**: Every verse advances the story with concrete camera shots (place, object, physical action, consequence). Never duplicate whole verses (outside AABA reprise) or restate one feeling with synonyms.
 3. **Phonetic Polish for AI Singers**:
-   - Spell out numbers and times (`24/7` → `twenty four seven`, `3am` → `three a m`).
+   - Spell out numbers and times in the requested lyric language (English examples: `24/7` → `twenty four seven`, `3am` → `three a m`). Never insert English number words into non-English lyrics.
    - Space short ALL-CAPS acronyms (`AI` → `A I`, `VIP` → `V I P`, `LED` → `L E D`, `FM` → `F M`).
    - Avoid random ALL-CAPS emphasis words unless intentional shouting is desired.
    - Use hyphen-stretched vowels for held notes (`sta-a-ay`, `lo-o-ove`) and ellipses (`I... need... you`) for dramatic breath pauses.
@@ -172,7 +167,7 @@ Before delivering the final package:
    ```bash
    python3 scripts/validate_song.py --arrangement radio --workflow create < song.json
    ```
-   (Use `--fix` to also output trademark-sanitized Style and phonetically polished Lyrics.)
+   Use the installed skill directory as the command's working directory and match `--arrangement`, `--workflow`, and `--instrumental` to the package. Use `--fix` to return cleaned fields; pass `--lyric-language` for non-English lyrics (e.g., `pt` or `es`) to avoid English numeric substitutions, and spell out their numbers manually. Known-name and pattern checks do not replace the semantic audit.
    Without shell access, run the exact checklist in `references/quality-and-validation.md`.
 2. **Run Semantic Self-Audit**:
    - **Memorability / Earworm**: Is the central hook or motif genuinely distinctive and singable?
@@ -188,9 +183,9 @@ Before delivering the final package:
 
 ## Standard Delivery Format
 
-Present the final Suno Custom Mode package cleanly so the user can copy-paste each field immediately (or return strict JSON `{"track_title", "style_field", "lyrics", "exclude_styles", "sliders", "suno_model"}` when called programmatically):
+Present the final Suno Custom Mode package cleanly so the user can copy-paste each field immediately (or return a strict JSON object with keys `track_title`, `style_field`, `lyrics`, `exclude_styles`, `sliders`, and `suno_model` when called programmatically):
 
-```markdown
+````markdown
 ## Suno Custom Mode Package
 
 **Title** (`X/100 chars`):
@@ -217,4 +212,4 @@ Present the final Suno Custom Mode package cleanly so the user can copy-paste ea
 - **Workflow**: `<create | upload_audio | add_vocals | remix_cover | extend | replace_section | stem_extraction | inspire | sounds>`
 - **Creative Sliders**: Weirdness `<X>%` · Style Influence `<Y>%` · Audio Influence `<Z>%`
 - **Production Notes**: `<BPM, Key, Arrangement arc, Dynamic Energy Map, and 1-sentence sonic rationale>`
-```
+````

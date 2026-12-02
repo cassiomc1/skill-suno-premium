@@ -265,6 +265,23 @@ _BASE_ARCS: dict[str, list[tuple[str, int]]] = {
     "tiktok": [
         ("Build-up", 7), ("Drop", 10), ("Chorus", 9), ("Outro", 3),
     ],
+    "acoustic": [
+        ("Intro", 2), ("Verse 1", 4), ("Chorus", 7), ("Verse 2", 5),
+        ("Bridge", 3), ("Final Chorus", 8), ("Outro", 2),
+    ],
+    "live": [
+        ("Intro", 3), ("Verse 1", 5), ("Chorus", 8), ("Verse 2", 6),
+        ("Instrumental Break", 7), ("Bridge", 4), ("Final Chorus", 10), ("Outro", 3),
+    ],
+    "aaba": [
+        ("Verse 1", 4), ("Verse 2", 5), ("Bridge", 7), ("Verse 3", 6), ("Outro", 2),
+    ],
+    "blues12": [
+        ("Verse 1", 4), ("Verse 2", 5), ("Verse 3", 7), ("Outro", 3),
+    ],
+    "through_composed": [
+        ("Verse 1", 3), ("Verse 2", 6), ("Verse 3", 9), ("Outro", 2),
+    ],
     "beatport_club": [
         ("DJ Intro", 3), ("Intro Swell", 4), ("Verse 1", 5), ("Pre-Chorus", 7),
         ("Chorus", 9), ("Drop", 9), ("Breakdown", 4), ("Build-up", 8),
@@ -338,23 +355,21 @@ def remove_instruction_lines(lyrics: str) -> str:
     return "\n".join(kept).strip()
 
 
-def apply_phonetic_polish(lyrics: str) -> str:
-    """Spell out common numeric/time expressions and space known acronyms outside [tags]."""
+def apply_phonetic_polish(lyrics: str, *, lyric_language: str = "en") -> str:
+    """Spell out supported English shorthand and space acronyms outside tags and cues."""
     if not lyrics:
         return ""
+    english = lyric_language.casefold().split("-")[0] in {"en", "english"}
     out_lines: list[str] = []
     for line in lyrics.splitlines():
-        stripped = line.strip()
-        if stripped.startswith("[") and stripped.endswith("]"):
-            out_lines.append(line)
-            continue
-        segments = re.split(r"(\[[^\]]*\])", line)
+        segments = re.split(r"(\[[^\]]*\]|\([^)]*\))", line)
         for idx, seg in enumerate(segments):
-            if seg.startswith("[") and seg.endswith("]"):
+            if (seg.startswith("[") and seg.endswith("]")) or (seg.startswith("(") and seg.endswith(")")):
                 continue
             new_seg = seg
-            for pattern, replacement in _PHONETIC_PATTERNS:
-                new_seg = re.sub(pattern, replacement, new_seg, flags=re.IGNORECASE)
+            if english:
+                for pattern, replacement in _PHONETIC_PATTERNS:
+                    new_seg = re.sub(pattern, replacement, new_seg, flags=re.IGNORECASE)
 
             def _acronym_sub(match: re.Match[str]) -> str:
                 token = match.group(1)
@@ -657,6 +672,7 @@ def song_quality_errors(
     instrumental: bool = False,
     *,
     check_creativity: bool = True,
+    lyric_language: str = "en",
 ) -> list[str]:
     errors: list[str] = []
 
@@ -679,20 +695,29 @@ def song_quality_errors(
     elif len(exclude_styles) > EXCLUDE_STYLES_LIMIT:
         errors.append(f"exclude_styles exceeds {EXCLUDE_STYLES_LIMIT} characters")
 
-    # Check trademark leaks in Style/Title/Lyrics
-    for field in ("track_title", "style_field", "lyrics"):
+    for field in ("track_title", "style_field", "lyrics", "exclude_styles"):
         val = song.get(field)
         if isinstance(val, str):
             for needle, _ in _ARTIST_REPLACEMENTS:
                 if re.search(rf"\b{re.escape(needle)}\b", val, flags=re.IGNORECASE):
                     errors.append(f"{field} contains artist/label reference '{needle}'; replace with pure sonic descriptors")
 
+    if instrumental:
+        style = song.get("style_field")
+        if isinstance(style, str) and not re.search(r"\binstrumental only no vocals\b", normalized(style)):
+            errors.append('instrumental style_field must include "instrumental only, no vocals"')
+        if isinstance(exclude_styles, str):
+            excluded = {item.strip().casefold() for item in exclude_styles.split(",")}
+            missing = [item for item in ("vocals", "singing", "spoken word") if item not in excluded]
+            if missing:
+                errors.append("instrumental exclude_styles must include: " + ", ".join(missing))
+
     lyrics = song.get("lyrics")
     if not isinstance(lyrics, str):
         return list(dict.fromkeys(errors))
 
     if instrumental:
-        if lyrics.strip():
+        if lyrics != "":
             errors.append("instrumental lyrics must be an empty string; keep all musical instructions in Style")
         return list(dict.fromkeys(errors))
 
@@ -705,6 +730,9 @@ def song_quality_errors(
             errors.append("lyrics contain a leaked prompt/instruction line; remove meta-instructions")
             break
 
+    if apply_phonetic_polish(lyrics, lyric_language=lyric_language).splitlines() != lyrics.splitlines():
+        errors.append("lyrics need phonetic polish for supported numeric/time shorthand or unspaced acronyms")
+
     if check_creativity:
         errors.extend(lyric_creativity(lyrics, arrangement)["errors"])
 
@@ -714,11 +742,10 @@ def song_quality_errors(
         errors.append("lyrics need populated English bracketed section tags")
 
     for name, content in sections:
-        if not re.search(r"[a-z]", re.sub(r"\[[^]]*\]", "", content), re.IGNORECASE):
+        if not words(re.sub(r"\[[^]]*\]", "", content)):
             errors.append(f"[{name}] is empty")
         if "verse" in name.lower() or "chorus" in name.lower():
-            sung = re.sub(r"\([^)]*\)|\[[^]]*\]", "", content)
-            if not re.search(r"[a-z]", sung, re.IGNORECASE):
+            if not sung_lines(content):
                 errors.append(f"[{name}] needs sung lines, not only performance cues")
 
     if workflow in {"extend", "replace_section"}:
@@ -732,6 +759,8 @@ def song_quality_errors(
         }[arrangement]
         if any(r not in names for r in required) or [n for n in names if n in required] != required:
             errors.append("selected form needs its populated sections in order: " + " -> ".join(required))
+        if not names or names[-1] != "outro":
+            errors.append("song must finish with a populated [Outro]")
         return list(dict.fromkeys(errors))
 
     if arrangement == "tiktok":
@@ -747,9 +776,9 @@ def song_quality_errors(
         errors.append("full song needs a [Final Chorus] or [Final Drop] payoff")
 
     if arrangement != "tiktok" and any(name.startswith("verse") for name in names):
-        first_verse = next(i for i, name in enumerate(names) if name.startswith("verse"))
+        last_verse = max(i for i, name in enumerate(names) if name.startswith("verse"))
         finals = [i for i, name in enumerate(names) if name in {"final chorus", "final drop"}]
-        if finals and finals[-1] < first_verse:
+        if finals and finals[-1] < last_verse:
             errors.append("final payoff must follow the verses")
 
     if not names or names[-1] not in {"outro", "dj outro"}:
@@ -769,6 +798,7 @@ def validate_package(
     lyric_foundation: str = "",
     requested_idea: str = "",
     requested_hook: str = "",
+    lyric_language: str = "en",
 ) -> dict[str, Any]:
     working = dict(song)
     if fix:
@@ -776,12 +806,15 @@ def validate_package(
             working["track_title"] = sanitize_lyrics(working["track_title"])
         if isinstance(working.get("style_field"), str):
             working["style_field"] = sanitize_for_suno(working["style_field"])
+        if isinstance(working.get("exclude_styles"), str):
+            working["exclude_styles"] = sanitize_lyrics(working["exclude_styles"])
         if isinstance(working.get("lyrics"), str):
             if instrumental:
                 working["lyrics"] = ""
             else:
                 working["lyrics"] = apply_phonetic_polish(
-                    remove_instruction_lines(sanitize_lyrics(working["lyrics"]))
+                    remove_instruction_lines(sanitize_lyrics(working["lyrics"])),
+                    lyric_language=lyric_language,
                 )
 
     errors = song_quality_errors(
@@ -789,8 +822,14 @@ def validate_package(
         arrangement=arrangement,
         workflow=workflow,
         instrumental=instrumental,
+        lyric_language=lyric_language,
     )
-    if history and workflow not in {"extend", "replace_section", "sounds"} and not instrumental:
+    if (
+        history
+        and not errors
+        and workflow not in {"extend", "replace_section", "sounds"}
+        and not instrumental
+    ):
         errors.extend(
             novelty_errors(
                 working,
@@ -830,6 +869,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--workflow", default="create", choices=sorted(WORKFLOWS))
     parser.add_argument("--instrumental", action="store_true", help="Validate as instrumental (lyrics must be empty)")
     parser.add_argument("--fix", action="store_true", help="Apply sanitization & phonetic polish before validating")
+    parser.add_argument("--lyric-language", default="en", help="Lyric language code/name; numeric fixes are English-only")
     parser.add_argument("--history", help="Path to JSON list of previous song dicts for novelty checking")
     parser.add_argument("--requested-idea", default="", help="User seed idea (exempts explicit words from recurring-title check)")
     parser.add_argument("--requested-hook", default="", help="User-requested hook phrase (exempted from novelty overlap)")
@@ -858,20 +898,34 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     try:
-        raw = open(args.input, "r", encoding="utf-8").read() if args.input else sys.stdin.read()
-        song = json.loads(raw)
+        if args.input:
+            with open(args.input, "r", encoding="utf-8") as fh:
+                song = json.load(fh)
+        else:
+            song = json.loads(sys.stdin.read())
         if not isinstance(song, dict):
             raise ValueError("Input must be a JSON object")
-    except Exception as exc:
-        print(json.dumps({"valid": False, "errors": [f"Failed to parse input JSON: {exc}"]}, indent=2))
+    except (OSError, UnicodeError, ValueError) as exc:
+        print(json.dumps({"valid": False, "errors": [f"Failed to read input JSON: {exc}"]}, indent=2))
         return 1
 
     history: list[dict[str, Any]] = []
     if args.history:
-        with open(args.history, "r", encoding="utf-8") as fh:
-            loaded = json.load(fh)
-            if isinstance(loaded, list):
-                history = [item for item in loaded if isinstance(item, dict)]
+        try:
+            with open(args.history, "r", encoding="utf-8") as fh:
+                loaded = json.load(fh)
+            if not isinstance(loaded, list):
+                raise ValueError("History must be a JSON list of objects")
+            for index, item in enumerate(loaded):
+                if not isinstance(item, dict):
+                    raise ValueError(f"History item {index} must be an object")
+                for field in ("track_title", "lyrics"):
+                    if not isinstance(item.get(field, ""), str):
+                        raise ValueError(f"History item {index}: {field} must be a string")
+            history = loaded
+        except (OSError, UnicodeError, ValueError) as exc:
+            print(json.dumps({"valid": False, "errors": [f"Failed to read history JSON: {exc}"]}, indent=2))
+            return 1
 
     report = validate_package(
         song,
@@ -882,6 +936,7 @@ def main(argv: list[str] | None = None) -> int:
         history=history,
         requested_idea=args.requested_idea,
         requested_hook=args.requested_hook,
+        lyric_language=args.lyric_language,
     )
     print(json.dumps(report, indent=2, ensure_ascii=False))
     return 0 if report["valid"] else 1

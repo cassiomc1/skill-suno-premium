@@ -93,7 +93,7 @@ Upload `SKILL.md` plus any needed files from `references/` as project knowledge.
 
 ## Using the Built-In Validator CLI
 
-Validate any generated Suno song package locally with Python 3 (standard library only):
+Validate any generated Suno song package locally with Python 3.10+ (standard library only):
 
 ```bash
 python3 scripts/validate_song.py --arrangement radio --workflow create < song.json
@@ -108,12 +108,19 @@ python3 scripts/validate_song.py --arrangement radio --fix < song.json
 # Validate an instrumental track (verifies lyrics are empty)
 python3 scripts/validate_song.py --instrumental < instrumental.json
 
+# Polish non-English lyrics without inserting English number words
+python3 scripts/validate_song.py --fix --lyric-language pt < song.json
+
 # Check novelty against previous songs in a session
 python3 scripts/validate_song.py --history recent_songs.json < song.json
 
 # Compute recommended Creative Sliders & Exclude Styles for a genre/intensity
 python3 scripts/validate_song.py --recommend --style melodic_deep --intensity dopamine --arrangement radio
 ```
+
+Run commands from the installed skill directory. Input must be a JSON object with string fields `track_title`, `style_field`, and `lyrics`; `exclude_styles` is an optional string. History must be a JSON list of objects; any supplied `track_title` or `lyrics` must be strings. Validation/read failures return JSON with `valid: false` and exit code 1.
+
+`--fix` returns `cleaned_song` without overwriting the input file. Numeric substitutions support English only; spell out numbers manually for other lyric languages. Section tags and performance cues stay untouched by phonetic polish. The CLI checks known names and patterns, not complete language purity, every possible artist reference, or musical quality; always perform the semantic audit.
 
 ### Run the Test Suite
 
